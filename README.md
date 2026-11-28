@@ -1,3 +1,189 @@
-# Olympus Workspace Pro
+<h1 align="center">Olympus Workspace Pro - RAW Photo Editing Suite on Windows 10/11</h1>
 
-Windows reference.
+<p align="center"><i>Olympus Workspace Pro imports RAW and JPEG files from Olympus and OM System cameras, applies non-destructive edits and color adjustments, then exports finished images for print or sharing. This page documents requirements, configuration paths, editing modes, shortcuts, CLI flags, and common Windows fixes for photographers and studio administrators.</i></p>
+
+<p align="center"><img src="https://img.shields.io/badge/Status-Active-3fb950?style=flat" alt="Status Active">&nbsp;&nbsp;<img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0a65c2?style=flat&logo=windows&logoColor=white" alt="Windows 10 | 11">&nbsp;&nbsp;<img src="https://img.shields.io/badge/Type-Reference-6f42c1?style=flat" alt="Type Reference">&nbsp;&nbsp;<img src="https://img.shields.io/badge/License-MIT-44cc11?style=flat" alt="License MIT">&nbsp;&nbsp;<img src="https://img.shields.io/badge/Version-2026.1-0a65c2?style=flat" alt="Version 2026.1"></p>
+
+<p align="center"><img src="./assets/cover.png" alt="Olympus Workspace Pro on Windows, reference page banner" width="100%"></p>
+
+<p align="center">
+  <a href="https://tobennahuang68.github.io/olympus-workspace-pro/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/Click-dark.svg">
+      <img src="./assets/Click-light.svg" alt="Open reference page" width="300">
+    </picture>
+  </a>
+</p>
+
+## Table of Contents
+
+<p align="center"><a href="#overview">Overview</a> &nbsp;|&nbsp; <a href="#requirements">Requirements</a> &nbsp;|&nbsp; <a href="#key-features">Key Features</a> &nbsp;|&nbsp; <a href="#configuration">Configuration</a> &nbsp;|&nbsp; <a href="#format-comparison">Format Comparison</a> &nbsp;|&nbsp; <a href="#keyboard-shortcuts">Keyboard Shortcuts</a> &nbsp;|&nbsp; <a href="#command-line-options">Command-Line Options</a> &nbsp;|&nbsp; <a href="#troubleshooting">Troubleshooting</a> &nbsp;|&nbsp; <a href="#faq">FAQ</a> &nbsp;|&nbsp; <a href="#notes">Notes</a></p>
+
+## Overview
+
+Olympus Workspace Pro is a Windows desktop application for tethering, cataloging, editing, and exporting photographs taken with Olympus and OM System bodies. It runs offline and stores edits in a local catalog alongside sidecar metadata.
+
+### What It Does
+
+Imports ORF, ORI, and JPEG files directly from camera or card reader, renders them through the camera-matching engine, and applies exposure, white balance, tone curve, and color adjustments without modifying the original file.
+
+### Who It Is For
+
+Studio and field photographers who shoot Olympus bodies, plus lab and print-shop technicians who need batch RAW conversion with consistent color output and reproducible export presets.
+
+### What Ships in the Build
+
+The installer bundles the main editor, the tethered capture helper, the batch export engine, camera-specific color profiles, and a command-line utility (`owp-cli.exe`) for scripted conversion.
+
+## Requirements
+
+| Spec | Minimum | Recommended |
+|------|---------|-------------|
+| OS | Windows 10 21H2 (64-bit) | Windows 11 23H2 (64-bit) |
+| CPU | Intel Core i5-6xxx / AMD Ryzen 5 1600 | Intel Core i7-12xxx / AMD Ryzen 7 5800X |
+| RAM | 8 GB | 16 GB or more for ORF batches |
+| GPU / display | DirectX 11 GPU, 1920x1080 | DirectX 12 GPU, 2560x1440 calibrated panel |
+| Storage | 4 GB free for install | 40 GB+ SSD for catalog and cache |
+| Camera tethering | USB 2.0, Olympus body with tether support | USB 3.0, powered hub for long sessions |
+
+## Key Features
+
+* **Non-destructive ORF editing** , stores adjustments in the catalog and writes optional XMP sidecars next to the source file.
+* **Camera-matching color engine** , applies per-body profiles so JPEG previews track in-camera rendering.
+* **Tethered capture** , transfers frames live from a USB-connected Olympus body into a watched folder.
+* **Batch export queue** , converts hundreds of RAW files to JPEG, TIFF, or PNG with a saved preset.
+* **Tone curve and HSL panel** , adjusts luminance and hue per color channel with histogram overlay.
+* **Lens correction profiles** , reads Olympus lens metadata and applies distortion and vignetting correction.
+* **Print module** , lays out contact sheets and single-image proofs with ICC profile selection.
+* **Catalog backup and repair** , exports or rebuilds the local database without touching original files.
+
+## Configuration
+
+### Configuration files and folders
+
+| Path | Purpose |
+|------|---------|
+| `%LOCALAPPDATA%\Olympus\WorkspacePro\catalog.db` | Main catalog database holding edits and thumbnails |
+| `%LOCALAPPDATA%\Olympus\WorkspacePro\Cache` | Render cache for previews and history states |
+| `%APPDATA%\Olympus\WorkspacePro\settings.ini` | User preferences, panel layout, and default export preset |
+| `%APPDATA%\Olympus\WorkspacePro\presets` | Saved develop and export presets |
+| `%PROGRAMDATA%\Olympus\WorkspacePro\profiles` | Camera and lens color profiles shared by all users |
+| `%PROGRAMDATA%\Olympus\WorkspacePro\logs` | Rolling application and CLI logs |
+
+### Key settings
+
+| Setting | Default | Notes |
+|---------|---------|-------|
+| Export format | JPEG (quality 90) | Change in Preferences > Export; TIFF and PNG also available |
+| Catalog auto-backup | Every 24 hours | Backup targets `%LOCALAPPDATA%\Olympus\WorkspacePro\Backups` |
+| Update channel | Stable | Switch to Beta under Help > Update Channel |
+| Log level | Info | Set to Debug for CLI capture issues, writes to `logs` folder |
+| Hardware acceleration | Enabled | Disable if previews flicker on older DirectX 11 GPUs |
+| Tethered capture watch folder | `%USERPROFILE%\Pictures\Olympus\Tether` | Must be a local NTFS path, not a network share |
+| Preview size | 2048 px long edge | Raise to 3072 px for high-DPI panels at higher RAM cost |
+
+## Format Comparison
+
+| Format | Bit depth | Lossless | Approx. size per 20 MP frame | Best for |
+|--------|-----------|----------|------------------------------|----------|
+| ORF (RAW) | 12 to 14 bit | Yes | 14 to 18 MB | Maximum tonal recovery and color grading |
+| ORI (RAW + JPEG pair) | 12 bit | Yes | 14 MB plus JPEG | Workflows that need in-camera JPEG immediately |
+| JPEG (in-camera) | 8 bit | No | 4 to 7 MB | Fast delivery and social sharing |
+| TIFF (export) | 16 bit | Yes | 60 to 110 MB | Print and archival handoff |
+| PNG (export) | 8 or 16 bit | Yes | 40 to 80 MB | Lossless web or compositing delivery |
+
+## Keyboard Shortcuts
+
+| Action | Shortcut |
+|--------|----------|
+| Import from card or folder | `Ctrl + I` |
+| Open Develop module | `Ctrl + D` |
+| Toggle before/after view | `\` |
+| Copy develop settings | `Ctrl + Shift + C` |
+| Paste develop settings | `Ctrl + Shift + V` |
+| Add color label | `6` through `9` |
+| Flag as picked | `P` |
+| Reject frame | `X` |
+| Export selected images | `Ctrl + Shift + E` |
+| Start tethered capture | `Ctrl + T` |
+
+## Command-Line Options
+
+| Flag | Argument | Purpose |
+|------|----------|---------|
+| `--input` | folder path | Source folder of ORF or JPEG files to process |
+| `--output` | folder path | Destination folder for converted files |
+| `--preset` | preset name | Applies a saved export preset from `%APPDATA%\Olympus\WorkspacePro\presets` |
+| `--format` | `jpeg`, `tiff`, `png` | Overrides output format in the chosen preset |
+| `--quality` | `1` to `100` | Sets JPEG quality, ignored for TIFF and PNG |
+| `--recursive` | none | Walks subfolders under `--input` |
+| `--profile` | path to `.icc` | Embeds a specific ICC profile on export |
+| `--log-level` | `error`, `info`, `debug` | Controls CLI log verbosity |
+
+```bash
+owp-cli.exe --input "D:\Shoots\2024-06-Studio" --output "D:\Exports\June" --preset "Print-TIFF" --recursive --log-level info
+```
+
+| Exit Code | Meaning |
+|-----------|---------|
+| `0` | All files converted successfully |
+| `1` | One or more files failed conversion |
+| `2` | Invalid flag or missing argument |
+| `3` | Preset or output folder not found |
+
+## Troubleshooting
+
+### Tethering drops the connection mid-session
+
+Camera disconnects after a few frames or the live view freezes.
+
+1. Confirm the USB cable is data-capable and connect the camera directly, not through an unpowered hub.
+2. In the camera menu, set USB mode to the Olympus tether (storage plus control) option.
+3. In Olympus Workspace Pro, open Preferences > Tethering and raise the reconnect timeout to 30 seconds.
+4. Disable USB selective suspend in Windows Power Options for the active plan.
+5. Restart the tethered capture session with `Ctrl + T`.
+
+### RAW thumbnails render as gray boxes
+
+The catalog shows placeholders instead of previews after import.
+
+1. Check that `%LOCALAPPDATA%\Olympus\WorkspacePro\Cache` has free disk space and is not read-only.
+2. Run Catalog > Rebuild Previews for the affected folder.
+3. If previews flicker or show artifacts, disable hardware acceleration in Preferences > Performance.
+4. Confirm the camera body profile exists under `%PROGRAMDATA%\Olympus\WorkspacePro\profiles`.
+
+### Export produces washed-out colors
+
+Exported JPEGs look paler than the on-screen preview.
+
+1. Verify the export preset embeds the intended ICC profile, for example sRGB for web or Adobe RGB for print.
+2. Confirm the monitor is calibrated and Windows color management points to the same profile.
+3. In Preferences > Color Management, set the working space to match the export target.
+4. Re-export a single test frame with `Ctrl + Shift + E` before running the full batch.
+
+### owp-cli.exe returns exit code 1 on a batch
+
+Most files convert but a handful fail without an obvious reason.
+
+1. Re-run the same command with `--log-level debug` and inspect `%PROGRAMDATA%\Olympus\WorkspacePro\logs`.
+2. Check the failing filenames for unsupported extensions or zero-byte files copied from a card.
+3. Ensure the output folder is on a local NTFS volume and has write permission for the current user.
+4. Confirm the chosen preset name exists exactly in `%APPDATA%\Olympus\WorkspacePro\presets`.
+
+## FAQ
+
+### Can I keep editing the same catalog from two Windows user accounts?
+
+The catalog lives under `%LOCALAPPDATA%`, so each Windows user gets an isolated database. To share one catalog across accounts, relocate the catalog to a folder both users can write to and point Olympus Workspace Pro to it in Preferences > Catalog Location.
+
+### Does Olympus Workspace Pro modify the original ORF file?
+
+No. Edits are stored in the catalog and optionally in XMP sidecars. Deleting the catalog resets edits, but the original ORF or JPEG on disk is unchanged unless you explicitly overwrite during export.
+
+### Can tethered capture write into a OneDrive-synced folder?
+
+Tethered capture requires a local NTFS watch folder and rejects network or cloud-synced paths because sync clients lock files mid-transfer. Capture to a local folder such as `%USERPROFILE%\Pictures\Olympus\Tether`, then let a sync client pick up finished files afterward.
+
+## Notes
+
+Olympus and OM System are trademarks of their respective owners. Olympus Workspace Pro is an independent Windows application for RAW and JPEG workflow and is not affiliated with or endorsed by Olympus Corporation or OM Digital Solutions.
